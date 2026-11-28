@@ -27,6 +27,8 @@ step2:
   MOV si, message
   CALL print
 
+  LGDT [gdt_descriptor]
+
   MOV al, 1
   MOV cl, 2
   MOV bx, 0x7e00
@@ -83,6 +85,31 @@ print_char:
   INT 0x10
 
   RET
+
+gdt_start:
+  gdt_null:
+    dq 0
+
+  gdt_code:
+    dw 0xFFFF ; limit = 4GB
+    dw 0 ; base = 0
+    db 0 ; base = 0
+    db 0b10011010 ; P = present (not virtual)|DPL = ring0|S = code/data segment|TYPE = execute, readable
+    db 0b11001111 ; G = 4KB steps|D/B = 32 bit, not 16|L = not extended (32, not 64 bit)|AVL|SEG_LIMIT
+    db 0 ; base = 0
+
+  gdt_data:
+    dw 0xFFFF ; limit = 4GB
+    dw 0 ; base = 0
+    db 0 ; base = 0
+    db 0b10010010 ; P = present (not virtual)|DPL = ring0|S = code/data segment|TYPE = r/w
+    db 0b11001111 ; G = 4KB steps|D/B = 32 bit, not 16|L = not extended (32, not 64 bit)|AVL|SEG_LIMIT
+    db 0 ; base = 0
+gdt_end:
+
+gdt_descriptor:
+  dw gdt_end - gdt_start - 1
+  dd gdt_start
 
 message: db 'Hello world', 0x0a, 0x0d, 0
 err_msg: db 'error while trying to read the disk', 0
