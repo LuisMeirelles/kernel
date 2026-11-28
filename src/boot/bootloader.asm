@@ -1,8 +1,10 @@
 ORG 0x7c00
 BITS 16
 
-CODE_OFFSET equ gdt_code - gdt_start
-DATA_OFFSET equ gdt_data - gdt_start
+CODE_OFFSET     equ gdt_code - gdt_start
+DATA_OFFSET     equ gdt_data - gdt_start
+KERNEL_ADDRESS  equ 0x7E00
+KERNEL_SECTORS  equ 32
 
 _start:
   JMP SHORT start
@@ -31,9 +33,9 @@ step2:
   CALL print
 
   ; here we can load the 2nd sector w/ kernel code
-  MOV al, 1
+  MOV al, KERNEL_SECTORS
   MOV cl, 2
-  MOV bx, 0x7e00
+  MOV bx, KERNEL_ADDRESS
 
   CALL read_sectors
 
@@ -138,28 +140,8 @@ pm_start:
   MOV ss, ax
   MOV esp, 0x90000
 
-  JMP stage2
+  JMP KERNEL_ADDRESS
 
 TIMES 510 - ($ - $$) DB 0
 DW 0xAA55
-
-
-; setor 2
-
-stage2:
-  ; clear screen
-  MOV edi, 0xB8000
-  MOV ax, 0x0720
-  MOV ecx, 80 * 25
-
-  REP STOSW
-
-  ; writes out in video memory
-  MOV byte [0xB8000], 'A'
-  MOV byte [0xB8001], 0x0F
-
-  JMP halt
-
-
-TIMES 1024 - ($ - $$) DB 0
 

@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+KERNEL_SECTORS=32
+
+CFLAGS=(
+  -m32
+  -ffreestanding
+  -fno-pie
+  -fno-stack-protector
+  -fno-asynchronous-unwind-tables
+  -O2
+  -Wall -Wextra
+)
+
+mkdir -p ./out/{boot,kernel}
+
+# bootloader
+nasm -f bin ./src/boot/bootloader.asm -o ./out/boot/bootloader.bin
+
+# kernel
+nasm -f elf32 ./src/kernel/entrypoint.asm -o ./out/kernel/entrypoint.o
+gcc "${CFLAGS[@]}" -c ./src/kernel/kmain.c -o ./out/kernel/kmain.o
+ld -m elf_i386 -T ./src/kernel/linker.ld \
+  ./out/kernel/entrypoint.o ./out/kernel/kmain.o \
+  -o ./out/kernel/kmain.bin
+
+# kernel fits in bootloader read operation?
+size=$(stat -c%s ./out/kernel/kmain.bin)
+if ((size > KERNEL_SECTORS * 512)); then
+  echo "kmain.bin tem $size bytes, maior que $KERNEL_SECTORS setores" >&2
+  exit 1
+fi
+
+# bootloader + kernel, filled until the end of the read sectors
+cat ./out/boot/bootloader.bin ./out/kernel/kmain.bin >./out/os.img
+truncate -s $(((1 + KERNEL_SECTORS) * 512)) ./out/os.img
+
+qemu-system-x86_64 -drive format=raw,file=./out/os.img
