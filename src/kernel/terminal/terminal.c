@@ -1,17 +1,11 @@
 #include <stdint.h>
 
+#include "terminal.h"
+#include "vga/vga.h"
+
 static void clear_screen()
 {
-  volatile uint16_t *video_mmio;
-
-  video_mmio = (volatile uint16_t *)0xB8000;
-
-  volatile uint16_t *c = video_mmio;
-
-  for (int i = 0; i < 80 * 25; i+=2,c++)
-  {
-    *c = 0x0F20;
-  }
+  fill_screen(COLOR_WHITE, COLOR_BLACK, ' ');
 }
 
 void terminal_init()
