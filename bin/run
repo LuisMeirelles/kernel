@@ -14,6 +14,7 @@ CFLAGS=(
   -fno-asynchronous-unwind-tables
   -O2
   -Wall -Wextra
+  -I ./src/kernel
 )
 
 mkdir -p ./out/{boot,kernel}
@@ -23,10 +24,37 @@ nasm -f bin ./src/boot/bootloader.asm -o ./out/boot/bootloader.bin
 
 # kernel
 nasm -f elf32 ./src/kernel/entrypoint.asm -o ./out/kernel/entrypoint.o
-gcc "${CFLAGS[@]}" -c ./src/kernel/kmain.c -o ./out/kernel/kmain.o
-ld -m elf_i386 -T ./src/kernel/linker.ld \
-  ./out/kernel/entrypoint.o ./out/kernel/kmain.o \
-  -o ./out/kernel/kmain.bin
+objs=(./out/kernel/entrypoint.o)
+
+# assembly files
+mapfile -t asm_sources < <(find ./src/kernel -name '*.asm' ! -name 'entrypoint.asm' | sort)
+
+for src in "${asm_sources[@]}"; do
+  obj="./out/${src#./src/}"
+  obj="${obj%.asm}.o"
+
+  mkdir -p "$(dirname "$obj")"
+
+  nasm -f elf32 "$src" -o "$obj"
+
+  objs+=("$obj")
+done
+
+# c files
+mapfile -t c_sources < <(find ./src/kernel -name '*.c' | sort)
+
+for src in "${c_sources[@]}"; do
+  obj="./out/${src#./src/}" # ./src/kernel/terminal/vga.c -> ./out/kernel/terminal/vga.c
+  obj="${obj%.c}.o"         #                              -> ./out/kernel/terminal/vga.o
+
+  mkdir -p "$(dirname "$obj")"
+
+  gcc "${CFLAGS[@]}" -c "$src" -o "$obj"
+
+  objs+=("$obj")
+done
+
+ld -m elf_i386 -T ./src/kernel/linker.ld "${objs[@]}" -o ./out/kernel/kmain.bin
 
 # kernel fits in bootloader read operation?
 size=$(stat -c%s ./out/kernel/kmain.bin)
