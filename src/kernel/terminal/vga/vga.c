@@ -1,6 +1,7 @@
 #include <stdint.h>
 
 #include "vga.h"
+#include "../../io.h"
 
 void fill_screen(const Color foreground, const Color background, const char character)
 {
@@ -17,3 +18,15 @@ void fill_screen(const Color foreground, const Color background, const char char
     *c = (color << 8) | character;
   }
 }
+
+void set_cursor(uint8_t row, uint8_t col)
+{
+  uint16_t position = row * 80 + col;
+
+  outb(0x3D4, 0x0E);
+  outb(0x3D5, position >> 8);
+
+  outb(0x3D4, 0x0F);
+  outb(0x3D5, position & (uint16_t)0x00FF);
+}
+
