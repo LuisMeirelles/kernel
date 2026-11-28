@@ -1,6 +1,9 @@
 ORG 0x7c00
 BITS 16
 
+CODE_OFFSET equ gdt_code - gdt_start
+DATA_OFFSET equ gdt_data - gdt_start
+
 _start:
   JMP SHORT start
   NOP
@@ -44,7 +47,7 @@ step2:
   OR eax, 1
   MOV cr0, eax
 
-  JMP gdt_code - gdt_start:pm_start
+  JMP CODE_OFFSET:pm_start
 
 ; AL = amount of sectors
 ; CL = initial sector (1-based)
@@ -120,13 +123,13 @@ gdt_descriptor:
   dw gdt_end - gdt_start - 1
   dd gdt_start
 
-message: db 'Hello world', 0x0a, 0x0d, 0
-err_msg: db 'error while trying to read the disk', 0
+message: db 'Hello world', 0x0D, 0x0A, 0x00
+err_msg: db 'error while trying to read the disk', 0x00
 boot_drive: db 0
 
 BITS 32
 pm_start:
-  MOV ax, gdt_data - gdt_start
+  MOV ax, DATA_OFFSET
 
   MOV ds, ax
   MOV es, ax
