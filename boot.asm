@@ -27,15 +27,24 @@ step2:
   MOV si, message
   CALL print
 
-  LGDT [gdt_descriptor]
-
+  ; here we can load the 2nd sector w/ kernel code
   MOV al, 1
   MOV cl, 2
   MOV bx, 0x7e00
 
   CALL read_sectors
 
-  JMP stage2
+  ; enter protected mode
+  cli ; just while we don't have IDT
+
+  LGDT [gdt_descriptor]
+
+  ; set PE (protection enable) bit
+  MOV eax, cr0
+  OR eax, 1
+  MOV cr0, eax
+
+  JMP gdt_code - gdt_start:pm_start
 
 ; AL = amount of sectors
 ; CL = initial sector (1-based)
@@ -115,6 +124,19 @@ message: db 'Hello world', 0x0a, 0x0d, 0
 err_msg: db 'error while trying to read the disk', 0
 boot_drive: db 0
 
+BITS 32
+pm_start:
+  MOV ax, gdt_data - gdt_start
+
+  MOV ds, ax
+  MOV es, ax
+  MOV fs, ax
+  MOV gs, ax
+  MOV ss, ax
+  MOV esp, 0x90000
+
+  JMP stage2
+
 TIMES 510 - ($ - $$) DB 0
 DW 0xAA55
 
@@ -122,12 +144,19 @@ DW 0xAA55
 ; setor 2
 
 stage2:
-  MOV si, message_sector_2
-  CALL print
+  ; clear screen
+  MOV edi, 0xB8000
+  MOV ax, 0x0720
+  MOV ecx, 80 * 25
+
+  REP STOSW
+
+  ; writes out in video memory
+  MOV byte [0xB8000], 'A'
+  MOV byte [0xB8001], 0x0F
 
   JMP halt
 
-message_sector_2: db 'Hello world from stage 2', 0
 
 TIMES 1024 - ($ - $$) DB 0
 
