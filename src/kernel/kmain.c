@@ -6,5 +6,5 @@ void kmain()
 {
   terminal_init();
   
-  terminal_print("Luis Meirelles");
+  terminal_print("Luis\nMeirelles");
 }

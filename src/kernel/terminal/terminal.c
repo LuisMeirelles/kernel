@@ -25,15 +25,27 @@ void terminal_set_cursor(Position position)
   set_cursor(position.row, position.col);
 }
 
+static void break_line()
+{
+  state.position.col = 0;
+  state.position.row++;
+}
+
 void terminal_putchar(char character)
 {
+  if (character == '\n')
+  {
+    break_line();
+
+    return;
+  }
+
   put(character, state.position.row, state.position.col);
 
   state.position.col++;
 
   if (state.position.col == WIDTH) {
-    state.position.col = 0;
-    state.position.row++;
+    break_line();
   }
 
   set_cursor(state.position.row, state.position.col);
