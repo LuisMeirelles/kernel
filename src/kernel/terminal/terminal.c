@@ -5,7 +5,7 @@
 
 static TerminalState state = {};
 
-void clear_screen()
+void terminal_clear_screen()
 {
   fill_screen(COLOR_WHITE, COLOR_BLACK, ' ');
 }
@@ -16,7 +16,7 @@ void terminal_init()
     .position = {.row = 0, .col = 0},
   };
 
-  clear_screen();
+  terminal_clear_screen();
   set_cursor(0, 0);
 }
 
@@ -37,5 +37,16 @@ void terminal_putchar(char character)
   }
 
   set_cursor(state.position.row, state.position.col);
+}
+
+void terminal_print(const char *string)
+{
+  const char *c = string;
+
+  while (*c != '\0')
+  {
+    terminal_putchar(*c);
+    c++;
+  }
 }
 

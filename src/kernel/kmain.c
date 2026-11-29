@@ -6,8 +6,5 @@ void kmain()
 {
   terminal_init();
   
-  terminal_putchar('L');
-  terminal_putchar('u');
-  terminal_putchar('i');
-  terminal_putchar('s');
+  terminal_print("Luis Meirelles");
 }
