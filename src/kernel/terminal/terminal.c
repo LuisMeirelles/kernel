@@ -20,11 +20,6 @@ void terminal_init()
   set_cursor(0, 0);
 }
 
-void terminal_set_cursor(Position position)
-{
-  set_cursor(position.row, position.col);
-}
-
 static void break_line()
 {
   state.position.col = 0;
