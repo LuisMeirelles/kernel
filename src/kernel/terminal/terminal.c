@@ -23,7 +23,12 @@ void terminal_init()
 static void break_line()
 {
   state.position.col = 0;
-  state.position.row++;
+
+  if (state.position.row < HEIGHT - 1) {
+    state.position.row++;
+  } else {
+    scroll();
+  }
 }
 
 void terminal_putchar(char character)
@@ -31,17 +36,16 @@ void terminal_putchar(char character)
   if (character == '\n')
   {
     break_line();
+  } else {
+    put(character, state.position.row, state.position.col);
 
-    return;
+    if (state.position.col == WIDTH - 1) {
+      break_line();
+    } else {
+      state.position.col++;
+    }
   }
 
-  put(character, state.position.row, state.position.col);
-
-  state.position.col++;
-
-  if (state.position.col == WIDTH) {
-    break_line();
-  }
 
   set_cursor(state.position.row, state.position.col);
 }

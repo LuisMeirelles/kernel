@@ -47,3 +47,22 @@ void put(char character, uint8_t row, uint8_t col)
   *video_mmio = (color << 8) | character;
 }
 
+void scroll()
+{
+  volatile uint16_t *video_mmio = ADDR_VIDEO_MMIO;
+
+  for (int i = 1; i < HEIGHT; i++)
+  {
+    for (int j = 0; j < WIDTH; j++)
+    {
+      video_mmio[(i - 1) * 80 + j] = video_mmio[i * 80 + j];
+
+    // put(0x30 + i % 10, 24, 79);
+    // put(0x30 + i / 10, 24, 78);
+      // if (i == HEIGHT - 1) {
+        video_mmio[i * 80 + j] = 0x0F20;
+      // }
+    }
+  }
+}
+
