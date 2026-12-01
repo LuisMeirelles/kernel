@@ -35,7 +35,10 @@ void terminal_putchar(char character)
 {
   if (character == '\n')
   {
-    break_line();
+    if (state.position.col > 0)
+    {
+      break_line();
+    }
   } else {
     put(character, state.position.row, state.position.col);
 
