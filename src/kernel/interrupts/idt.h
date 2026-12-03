@@ -12,3 +12,5 @@ struct idt_ptr {
   uint16_t limit;
   uint32_t base;
 } __attribute__ ((packed));
+
+constexpr uint8_t TYPE_ATTR = 0b10001110;
