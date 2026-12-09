@@ -2,24 +2,24 @@
 
 #include "idt.h"
 
-#include "terminal/terminal.h"
-
 #define IDT_SIZE 256
 
 static idt_entry idt[IDT_SIZE] = {0};
-static idt_ptr descriptor = {
-  .limit = sizeof(idt) - 1,
-  .base = (uint32_t) &idt,
-};
+static idt_ptr descriptor;
 
 // TODO: move to another location: make it public and generic
-static inline void lidt(idt_ptr *descriptor_ptr)
+static void lidt(idt_ptr *descriptor_ptr)
 {
-  asm volatile ("lidt %0" : : "m"(*descriptor_ptr));
+  __asm__ volatile ("lidt %0" : : "m"(*descriptor_ptr));
 }
 
 void idt_init()
 {
+  descriptor = (idt_ptr) {
+    .limit = sizeof(idt) - 1,
+    .base = (uint32_t) &idt,
+  };
+
   for (int i = 0; i < IDT_SIZE; i++)
   {
     idt[i] = (idt_entry) {};

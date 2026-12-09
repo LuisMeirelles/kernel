@@ -1,3 +1,5 @@
+#pragma once
+
 #include <stdint.h>
 
 constexpr uint8_t TYPE_ATTR = 0b10001110;

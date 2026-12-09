@@ -1,3 +1,7 @@
+#pragma once
+
+#include <stdint.h>
+
 typedef struct {
   uint8_t row;
   uint8_t col;

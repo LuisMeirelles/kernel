@@ -1,5 +1,3 @@
-#include <stdint.h>
-
 #include "terminal/terminal.h"
 #include "interrupts/idt.h"
 

@@ -1,5 +1,3 @@
-#include <stdint.h>
-
 #include "terminal.h"
 #include "vga/vga.h"
 
