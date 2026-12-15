@@ -43,7 +43,7 @@ OBJS = ./out/kernel/entrypoint.o $(ASM_OBJS) $(C_OBJS)
 	ld -m elf_i386 -T ./src/kernel/linker.ld $(OBJS) -o ./out/kernel/kmain.bin
 
 run: ./out/os.img
-	qemu-system-x86_64 -drive format=raw,file=$^
+	qemu-system-x86_64 -drive format=raw,file=$^ -no-reboot -d int
 
 clean:
 	rm -rf ./out

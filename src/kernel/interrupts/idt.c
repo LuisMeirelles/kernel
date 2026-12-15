@@ -8,6 +8,24 @@
 static idt_entry idt[IDT_SIZE] = {0};
 static pseudo_descriptor descriptor;
 
+static void set_idt_gate(const uint8_t id, const uint32_t offset)
+{
+  idt[id] = (idt_entry) {
+    .offset_low = offset & 0xFFFF,
+    .selector = get_cs(),
+    .zero = 0,
+    .type_attr = 0b10001110,
+    .offset_high = offset >> 16,
+  };
+
+  lidt(&descriptor);
+
+  // only for debugging
+  volatile uint8_t a = 1;
+  volatile uint8_t b = 0;
+  volatile uint8_t c = a/b;
+}
+
 void idt_init()
 {
   descriptor = (pseudo_descriptor) {
@@ -20,14 +38,5 @@ void idt_init()
     idt[i] = (idt_entry) {};
   }
 
-  // only for debugging
-  idt[0] = (idt_entry) {
-    .offset_low = 1,
-    .selector = 2,
-    .zero = 3,
-    .type_attr = 4,
-    .offset_high = 5,
-  };
-
-  lidt(&descriptor);
+  set_idt_gate(0, 0x11223344);
 }

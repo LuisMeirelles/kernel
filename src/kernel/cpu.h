@@ -16,3 +16,12 @@ typedef struct __attribute__ ((packed))
 {
     __asm__ volatile ("lidt %0" : : "m"(*descriptor_ptr));
 }
+
+[[maybe_unused]] static uint16_t get_cs()
+{
+    uint16_t cs;
+
+    __asm__ ("mov %%cs, %0" : "=r"(cs));
+
+    return cs;
+}
