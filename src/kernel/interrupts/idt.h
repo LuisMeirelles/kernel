@@ -12,9 +12,4 @@ typedef struct __attribute__ ((packed)) {
   uint16_t offset_high;
 } idt_entry;
 
-typedef struct __attribute__ ((packed)) {
-  uint16_t limit;
-  uint32_t base;
-} idt_ptr;
-
 void idt_init();

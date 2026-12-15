@@ -1,21 +1,16 @@
 #include <stdint.h>
 
 #include "idt.h"
+#include "cpu.h"
 
 #define IDT_SIZE 256
 
 static idt_entry idt[IDT_SIZE] = {0};
-static idt_ptr descriptor;
-
-// TODO: move to another location: make it public and generic
-static void lidt(idt_ptr *descriptor_ptr)
-{
-  __asm__ volatile ("lidt %0" : : "m"(*descriptor_ptr));
-}
+static pseudo_descriptor descriptor;
 
 void idt_init()
 {
-  descriptor = (idt_ptr) {
+  descriptor = (pseudo_descriptor) {
     .limit = sizeof(idt) - 1,
     .base = (uint32_t) &idt,
   };
