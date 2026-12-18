@@ -1,5 +1,5 @@
 ENTRY(_start)
-OUTPUT_FORMAT(binary)
+/*OUTPUT_FORMAT(binary)*/
 
 SECTIONS
 {
@@ -8,7 +8,15 @@ SECTIONS
     .text   : { *(.text*) }
     .rodata : { *(.rodata*) }
     .data   : { *(.data*) }
-    .bss    : { *(COMMON) *(.bss*) }
+    .bss    : ALIGN(4)
+    {
+      bss_start = .;
+      *(.bss)
+      *(.bss*)
+      *(COMMON)
+      . = ALIGN(4);
+      bss_end = .;
+    }
 
     /DISCARD/ : { *(.eh_frame*) *(.note*) *(.comment) }
 }
