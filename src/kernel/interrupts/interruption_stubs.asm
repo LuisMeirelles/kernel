@@ -16,7 +16,9 @@ section .text
 
 isr0:
   ISR_NOERR 0
+  JMP common_stub
 
+common_stub:
   PUSHA
 
   PUSH esp
