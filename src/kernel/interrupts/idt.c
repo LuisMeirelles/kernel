@@ -6,7 +6,7 @@
 
 #define IDT_SIZE 256
 
-extern void isr0();
+extern const uintptr_t isr_stub_table[32];
 
 typedef struct
 {
@@ -64,12 +64,10 @@ void idt_init()
     idt[i] = (idt_entry) {};
   }
 
-  set_idt_gate(0, (uintptr_t) &isr0);
-
-  // only for debugging
-  volatile uint8_t a = 1;
-  volatile uint8_t b = 0;
-  volatile uint8_t c = a/b;
+  for (int i = 0; i < 32; i++)
+  {
+    set_idt_gate(i, isr_stub_table[i]);
+  }
 }
 
 extern void idt_handler(const interrupt_frame *frame)
@@ -81,8 +79,87 @@ extern void idt_handler(const interrupt_frame *frame)
   case 0:
     terminal_print("Division by zero");
     break;
+  case 1:
+    terminal_print("Debug");
+    break;
+  case 2:
+    terminal_print("Non-maskable interrupt");
+    break;
+  case 3:
+    terminal_print("Breakpoint");
+    break;
+  case 4:
+    terminal_print("Overflow");
+    break;
+  case 5:
+    terminal_print("Bound range exceeded");
+    break;
+  case 6:
+    terminal_print("Invalid opcode");
+    break;
+  case 7:
+    terminal_print("Device not available");
+    break;
+  case 8:
+    terminal_print("Double fault");
+    break;
+  case 9:
+    terminal_print("Coprocessor segment overrun");
+    break;
+  case 10:
+    terminal_print("Invalid TSS");
+    break;
+  case 11:
+    terminal_print("Segment not present");
+    break;
+  case 12:
+    terminal_print("Stack-segment fault");
+    break;
+  case 13:
+    terminal_print("General protection fault");
+    break;
+  case 14:
+    terminal_print("Page fault");
+    break;
+  case 16:
+    terminal_print("x87 floating-point exception");
+    break;
+  case 17:
+    terminal_print("Alignment check");
+    break;
+  case 18:
+    terminal_print("Machine check");
+    break;
+  case 19:
+    terminal_print("SIMD floating-point exception");
+    break;
+  case 20:
+    terminal_print("Virtualization exception");
+    break;
+  case 21:
+    terminal_print("Control protection exception");
+    break;
+  case 28:
+    terminal_print("Hypervisor injection exception");
+    break;
+  case 29:
+    terminal_print("VMM communication exception");
+    break;
+  case 30:
+    terminal_print("Security exception");
+    break;
+  case 15:
+  case 22:
+  case 23:
+  case 24:
+  case 25:
+  case 26:
+  case 27:
+  case 31:
+    terminal_print("Reserved");
+    break;
   default:
-    terminal_print("Unknown error");
+    terminal_print("Unknown interrupt");
     break;
   }
 
@@ -94,6 +171,12 @@ extern void idt_handler(const interrupt_frame *frame)
 
   terminal_print(";\n%eip = ");
   terminal_print_uint(frame->iret.eip);
+
+  terminal_print(";\ncs = ");
+  terminal_print_uint(frame->iret.cs);
+
+  terminal_print(";\neflags = ");
+  terminal_print_uint(frame->iret.eflags);
 
   terminal_print(";\n%edi = ");
   terminal_print_uint(frame->regs.edi);

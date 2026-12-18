@@ -1,6 +1,4 @@
 %macro ISR_NOERR 1
-  global isr%1
-
 isr%1:
   PUSH dword 0 ; fake error code
   PUSH dword %1 ; vector number
@@ -9,8 +7,6 @@ isr%1:
 %endmacro
 
 %macro ISR_ERR 1
-  global  isr%1
-
 isr%1:
   PUSH dword %1 ; vector number
 
@@ -71,3 +67,14 @@ common_stub:
   ADD esp, 8
 
   IRET
+
+section .rodata
+  global isr_stub_table
+
+  isr_stub_table:
+    %assign i 0
+
+    %rep 32
+      dd isr%+i
+      %assign i i + 1
+    %endrep
