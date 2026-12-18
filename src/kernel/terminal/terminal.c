@@ -59,3 +59,35 @@ void terminal_print(const char *string)
   }
 }
 
+void terminal_print_uint(const uint32_t number)
+{
+  uint32_t num = number;
+  uint32_t div = 1;
+
+  while (num / div >= 10)
+  {
+    div *= 10;
+  }
+
+  while (div > 0)
+  {
+    terminal_putchar((char) ('0' + (num / div)));
+
+    num %= div;
+    div /= 10;
+  }
+}
+
+void terminal_print_int(const int32_t number)
+{
+  if (number < 0)
+  {
+    terminal_putchar('-');
+    terminal_print_uint(0u - (uint32_t) number);
+  }
+  else
+  {
+    terminal_print_uint('0' + number);
+  }
+}
+
