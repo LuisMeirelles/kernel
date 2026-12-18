@@ -1,8 +1,10 @@
 #include <stdint.h>
 
 #include "idt.h"
+
 #include "cpu.h"
 #include "terminal/terminal.h"
+#include "lib/strings.h"
 
 #define IDT_SIZE 256
 
@@ -36,7 +38,7 @@ typedef struct
   } iret;
 } interrupt_frame;
 
-static idt_entry idt[IDT_SIZE] = {0};
+static idt_entry idt[IDT_SIZE];
 static pseudo_descriptor descriptor;
 
 static void set_idt_gate(const uint8_t id, const uint32_t offset)
@@ -58,11 +60,6 @@ void idt_init()
     .limit = sizeof(idt) - 1,
     .base = (uint32_t) &idt,
   };
-
-  for (int i = 0; i < IDT_SIZE; i++)
-  {
-    idt[i] = (idt_entry) {};
-  }
 
   for (int i = 0; i < 32; i++)
   {
