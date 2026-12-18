@@ -38,9 +38,11 @@ OBJS = ./out/kernel/entrypoint.o $(ASM_OBJS) $(C_OBJS)
 	mkdir -p $(dir $@)
 	nasm -f elf32 $^ -o $@
 
-./out/kernel/kmain.bin: $(OBJS) ./src/kernel/linker.ld
-	mkdir -p ./out/kernel
-	ld -m elf_i386 -T ./src/kernel/linker.ld $(OBJS) -o ./out/kernel/kmain.bin
+out/kernel/kmain.elf: $(OBJS) src/kernel/linker.ld
+	ld -m elf_i386 -T src/kernel/linker.ld -o $@ $(OBJS)
+
+out/kernel/kmain.bin: out/kernel/kmain.elf
+	objcopy -O binary $< $@
 
 run: ./out/os.img
 	qemu-system-x86_64 -drive format=raw,file=$^ -no-reboot -d int
