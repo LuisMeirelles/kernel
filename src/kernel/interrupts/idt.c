@@ -4,7 +4,6 @@
 
 #include "cpu.h"
 #include "terminal/terminal.h"
-#include "lib/strings.h"
 
 #define IDT_SIZE 256
 
@@ -65,6 +64,10 @@ void idt_init()
   {
     set_idt_gate(i, isr_stub_table[i]);
   }
+
+  volatile int a = 0;
+  volatile int b = 1;
+  volatile int c = b/a;
 }
 
 extern void idt_handler(const interrupt_frame *frame)
@@ -161,43 +164,43 @@ extern void idt_handler(const interrupt_frame *frame)
   }
 
   terminal_print(" (\nvector = ");
-  terminal_print_uint(frame->info.vector);
+  terminal_print_dec_uint(frame->info.vector);
 
   terminal_print(";\nerror code = ");
-  terminal_print_uint(frame->info.error_code);
+  terminal_print_dec_uint(frame->info.error_code);
 
   terminal_print(";\n%eip = ");
-  terminal_print_uint(frame->iret.eip);
+  terminal_print_hex_uint(frame->iret.eip);
 
   terminal_print(";\ncs = ");
-  terminal_print_uint(frame->iret.cs);
+  terminal_print_hex_uint(frame->iret.cs);
 
   terminal_print(";\neflags = ");
-  terminal_print_uint(frame->iret.eflags);
+  terminal_print_hex_uint(frame->iret.eflags);
 
   terminal_print(";\n%edi = ");
-  terminal_print_uint(frame->regs.edi);
+  terminal_print_dec_uint(frame->regs.edi);
 
   terminal_print(";\n%esi = ");
-  terminal_print_uint(frame->regs.esi);
+  terminal_print_dec_uint(frame->regs.esi);
 
   terminal_print(";\n%ebp = ");
-  terminal_print_uint(frame->regs.ebp);
+  terminal_print_hex_uint(frame->regs.ebp);
 
   terminal_print(";\n%esp = ");
-  terminal_print_uint(frame->regs.esp);
+  terminal_print_hex_uint(frame->regs.esp);
 
   terminal_print(";\n%ebx = ");
-  terminal_print_uint(frame->regs.ebx);
+  terminal_print_dec_uint(frame->regs.ebx);
 
   terminal_print(";\n%edx = ");
-  terminal_print_uint(frame->regs.edx);
+  terminal_print_dec_uint(frame->regs.edx);
 
   terminal_print(";\n%ecx = ");
-  terminal_print_uint(frame->regs.ecx);
+  terminal_print_dec_uint(frame->regs.ecx);
 
   terminal_print(";\n%eax = ");
-  terminal_print_uint(frame->regs.eax);
+  terminal_print_dec_uint(frame->regs.eax);
 
   terminal_print(";\n)\n\n");
 

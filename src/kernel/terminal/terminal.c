@@ -3,6 +3,16 @@
 
 static TerminalState state = {};
 
+void panic(const char *string)
+{
+  terminal_print(string);
+
+  while (1)
+  {
+    __asm__ volatile ("cli; hlt");
+  }
+}
+
 void terminal_clear_screen()
 {
   fill_screen(COLOR_WHITE, COLOR_BLACK, ' ');
@@ -29,7 +39,7 @@ static void break_line()
   }
 }
 
-void terminal_putchar(char character)
+void terminal_putchar(const char character)
 {
   if (character == '\n')
   {
@@ -59,35 +69,66 @@ void terminal_print(const char *string)
   }
 }
 
-void terminal_print_uint(const uint32_t number)
+static void terminal_print_uint(const uint32_t number, const uint8_t base, const char *prefix)
 {
   uint32_t num = number;
   uint32_t div = 1;
 
-  while (num / div >= 10)
+  while (num / div >= base)
   {
-    div *= 10;
+    div *= base;
+  }
+
+  if (prefix != nullptr)
+  {
+    terminal_print(prefix);
   }
 
   while (div > 0)
   {
-    terminal_putchar((char) ('0' + (num / div)));
+    const uint32_t result = num / div;
+
+    if (result <= 9)
+    {
+      terminal_putchar((char) ('0' + result));
+    } else
+    {
+      terminal_putchar((char) ('A' + (result - 10)));
+    }
 
     num %= div;
-    div /= 10;
+    div /= base;
   }
 }
 
-void terminal_print_int(const int32_t number)
+static void terminal_print_int(const int32_t number, const uint8_t base, const char *prefix)
 {
+  uint32_t character = 0;
+
   if (number < 0)
   {
     terminal_putchar('-');
-    terminal_print_uint(0u - (uint32_t) number);
+    character = 0 - (uint32_t) number;
   }
   else
   {
-    terminal_print_uint('0' + number);
+    character = '0' + number;
   }
+
+  terminal_print_uint(character, base, prefix);
 }
 
+void terminal_print_dec_uint(const uint32_t number)
+{
+  terminal_print_uint(number, 10, nullptr);
+}
+
+void terminal_print_dec_int(const int32_t number)
+{
+  terminal_print_int(number, 10, nullptr);
+}
+
+void terminal_print_hex_uint(const uint32_t number)
+{
+  terminal_print_uint(number, 16, "0x");
+}
