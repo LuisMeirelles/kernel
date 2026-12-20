@@ -52,6 +52,24 @@ ISR_ERR 29
 ISR_ERR 30
 ISR_NOERR 31
 
+; hardware interrupts
+ISR_NOERR 32
+ISR_NOERR 33
+ISR_NOERR 34
+ISR_NOERR 35
+ISR_NOERR 36
+ISR_NOERR 37
+ISR_NOERR 38
+ISR_NOERR 39
+ISR_NOERR 40
+ISR_NOERR 41
+ISR_NOERR 42
+ISR_NOERR 43
+ISR_NOERR 44
+ISR_NOERR 45
+ISR_NOERR 46
+ISR_NOERR 47
+
 common_stub:
   PUSHA
 
@@ -74,7 +92,7 @@ section .rodata
   isr_stub_table:
     %assign i 0
 
-    %rep 32
+    %rep 48
       dd isr%+i
       %assign i i + 1
     %endrep

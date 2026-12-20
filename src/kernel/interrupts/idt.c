@@ -3,6 +3,7 @@
 #include "idt.h"
 
 #include "cpu.h"
+#include "pic/pic.h"
 #include "terminal/terminal.h"
 
 #define IDT_SIZE 256
@@ -55,19 +56,20 @@ static void set_idt_gate(const uint8_t id, const uint32_t offset)
 
 void idt_init()
 {
+  constexpr uint8_t PIC_MASTER_OFFSET = 32;
+  constexpr uint8_t PIC_SLAVE_OFFSET = PIC_MASTER_OFFSET + 8;
+
   descriptor = (pseudo_descriptor) {
     .limit = sizeof(idt) - 1,
     .base = (uint32_t) &idt,
   };
 
-  for (int i = 0; i < 32; i++)
+  for (int i = 0; i < PIC_SLAVE_OFFSET + 8; i++)
   {
     set_idt_gate(i, isr_stub_table[i]);
   }
 
-  volatile int a = 0;
-  volatile int b = 1;
-  volatile int c = b/a;
+  pic_init(PIC_MASTER_OFFSET, PIC_SLAVE_OFFSET);
 }
 
 extern void idt_handler(const interrupt_frame *frame)

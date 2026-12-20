@@ -40,7 +40,7 @@ step2:
   CALL read_sectors
 
   ; enter protected mode
-  cli ; just while we don't have IDT
+  ; cli ; just while we don't have IDT
 
   LGDT [gdt_descriptor]
 
