@@ -6,4 +6,7 @@
 
 #include <stdint.h>
 
+#include "interrupts/interrupts.h"
+
 void pic_init(uint8_t master_offset, uint8_t slave_offset);
+void pic_handler(const interrupt_frame *frame);

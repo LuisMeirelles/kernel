@@ -3,6 +3,7 @@
 #include "idt.h"
 
 #include "cpu.h"
+#include "interrupts.h"
 #include "pic/pic.h"
 #include "terminal/terminal.h"
 
@@ -10,36 +11,11 @@
 
 extern const uintptr_t isr_stub_table[32];
 
-typedef struct
-{
-  struct
-  {
-    uint32_t edi;
-    uint32_t esi;
-    uint32_t ebp;
-    uint32_t esp;
-    uint32_t ebx;
-    uint32_t edx;
-    uint32_t ecx;
-    uint32_t eax;
-  } regs;
-
-  struct
-  {
-    uint32_t vector;
-    uint32_t error_code;
-  } info;
-
-  struct
-  {
-    uint32_t eip;
-    uint32_t cs;
-    uint32_t eflags;
-  } iret;
-} interrupt_frame;
-
 static idt_entry idt[IDT_SIZE];
 static pseudo_descriptor descriptor;
+
+static constexpr uint8_t PIC_MASTER_OFFSET = 32;
+static constexpr uint8_t PIC_SLAVE_OFFSET = PIC_MASTER_OFFSET + 8;
 
 static void set_idt_gate(const uint8_t id, const uint32_t offset)
 {
@@ -56,9 +32,6 @@ static void set_idt_gate(const uint8_t id, const uint32_t offset)
 
 void idt_init()
 {
-  constexpr uint8_t PIC_MASTER_OFFSET = 32;
-  constexpr uint8_t PIC_SLAVE_OFFSET = PIC_MASTER_OFFSET + 8;
-
   descriptor = (pseudo_descriptor) {
     .limit = sizeof(idt) - 1,
     .base = (uint32_t) &idt,
@@ -161,6 +134,12 @@ extern void idt_handler(const interrupt_frame *frame)
     terminal_print("Reserved");
     break;
   default:
+    if (frame->info.vector >= PIC_MASTER_OFFSET && frame->info.vector <= PIC_SLAVE_OFFSET + 8)
+    {
+      pic_handler(frame);
+      return;
+    }
+
     terminal_print("Unknown interrupt");
     break;
   }

@@ -5,6 +5,8 @@
 #include "pic.h"
 
 #include "../../io.h"
+#include "keyboard/keyboard.h"
+#include "terminal/terminal.h"
 
 static constexpr uint16_t MASTER_COMMAND_PORT = 0x20;
 static constexpr uint16_t MASTER_DATA_PORT = 0x21;
@@ -34,6 +36,11 @@ static void mask_all()
   outb(SLAVE_DATA_PORT, 0xFF);
 }
 
+static void send_eoi()
+{
+  outb(MASTER_COMMAND_PORT, 0b00100000);
+}
+
 void pic_init(const uint8_t master_offset, const uint8_t slave_offset)
 {
   constexpr uint8_t SLAVE_LINE = 2;
@@ -46,4 +53,20 @@ void pic_init(const uint8_t master_offset, const uint8_t slave_offset)
   const uint8_t master_mask = inb(MASTER_DATA_PORT);
 
   outb(MASTER_DATA_PORT, master_mask & 0b11111101);
+}
+
+void pic_handler(const interrupt_frame* frame)
+{
+  switch (frame->info.vector)
+  {
+  case 33:
+    handle_keyboard();
+    send_eoi();
+    break;
+
+  default:
+    terminal_print("Unknown hardware interrupt (vector = ");
+    terminal_print_dec_uint(frame->info.vector);
+    terminal_print(")\n");
+  }
 }
