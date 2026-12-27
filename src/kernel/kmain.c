@@ -1,5 +1,6 @@
 #include "terminal/terminal.h"
 #include "interrupts/idt.h"
+#include "keyboard/keyboard.h"
 
 void kmain()
 {
@@ -34,4 +35,5 @@ void kmain()
   terminal_print("66666666666666666666666666666666666666666666666666666666666666666666666666666666");
 
   idt_init();
+  keyboard_init();
 }

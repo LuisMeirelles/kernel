@@ -5,3 +5,4 @@
 #pragma once
 
 void handle_keyboard();
+void keyboard_init();

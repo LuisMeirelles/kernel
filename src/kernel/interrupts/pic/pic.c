@@ -5,8 +5,6 @@
 #include "pic.h"
 
 #include "../../io.h"
-#include "keyboard/keyboard.h"
-#include "terminal/terminal.h"
 
 static constexpr uint16_t MASTER_COMMAND_PORT = 0x20;
 static constexpr uint16_t MASTER_DATA_PORT = 0x21;
@@ -32,13 +30,36 @@ static void init_slave(const uint8_t offset, const uint8_t slave_line)
 
 static void mask_all()
 {
-  outb(MASTER_DATA_PORT, 0xFF);
+  outb(MASTER_DATA_PORT, 0b11111011);
   outb(SLAVE_DATA_PORT, 0xFF);
 }
 
-static void send_eoi()
+void pic_unmask_line(const uint8_t irq_number)
 {
-  outb(MASTER_COMMAND_PORT, 0b00100000);
+  uint8_t line = irq_number;
+  uint8_t data_port = MASTER_DATA_PORT;
+
+  if (irq_number >= 8)
+  {
+    data_port = SLAVE_DATA_PORT;
+    line -= 8;
+  }
+
+  uint8_t lines_mask = inb(data_port);
+
+  lines_mask = ~(1 << line) & lines_mask;
+
+  outb(data_port, lines_mask);
+}
+
+void pic_send_eoi(const uint8_t irq_number)
+{
+  if (irq_number >= 8)
+  {
+    outb(SLAVE_COMMAND_PORT, 0x20);
+  }
+
+  outb(MASTER_COMMAND_PORT, 0x20);
 }
 
 void pic_init(const uint8_t master_offset, const uint8_t slave_offset)
@@ -49,24 +70,4 @@ void pic_init(const uint8_t master_offset, const uint8_t slave_offset)
   init_slave(slave_offset, SLAVE_LINE);
 
   mask_all();
-
-  const uint8_t master_mask = inb(MASTER_DATA_PORT);
-
-  outb(MASTER_DATA_PORT, master_mask & 0b11111101);
-}
-
-void pic_handler(const interrupt_frame* frame)
-{
-  switch (frame->info.vector)
-  {
-  case 33:
-    handle_keyboard();
-    send_eoi();
-    break;
-
-  default:
-    terminal_print("Unknown hardware interrupt (vector = ");
-    terminal_print_dec_uint(frame->info.vector);
-    terminal_print(")\n");
-  }
 }

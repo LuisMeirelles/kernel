@@ -4,6 +4,7 @@
 
 #include "cpu.h"
 #include "interrupts.h"
+#include "irq/irq.h"
 #include "pic/pic.h"
 #include "terminal/terminal.h"
 
@@ -136,7 +137,8 @@ extern void idt_handler(const interrupt_frame *frame)
   default:
     if (frame->info.vector >= PIC_MASTER_OFFSET && frame->info.vector <= PIC_SLAVE_OFFSET + 8)
     {
-      pic_handler(frame);
+      // pic_handler(frame);
+      irq_handler(frame);
       return;
     }
 
