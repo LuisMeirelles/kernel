@@ -4,7 +4,6 @@
 
 #include "keyboard.h"
 
-#include <assert.h>
 #include <stdint.h>
 
 #include "../io.h"
@@ -14,7 +13,7 @@
 static constexpr uint8_t KEYBOARD_CONTROLLER_PORT = 0x60;
 static constexpr uint8_t KEYBOARD_IRQ = 1;
 
-typedef enum
+typedef enum : unsigned char
 {
   KEY_NONE,
   KEY_SPECIAL_START = 0x80,

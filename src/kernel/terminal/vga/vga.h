@@ -3,7 +3,7 @@
 #define WIDTH 80
 #define HEIGHT 25
 
-typedef enum {
+typedef enum : uint8_t {
   COLOR_BLACK = 0x00,
   COLOR_WHITE = 0x0F,
 } Color;
