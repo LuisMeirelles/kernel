@@ -17,7 +17,7 @@ isr%1:
 BITS 32
 
 section .text
-  extern idt_handler
+  extern interrupt_handler
 
 ISR_NOERR 0
 ISR_NOERR 1
@@ -76,7 +76,7 @@ common_stub:
   PUSH esp
 
   CLD
-  CALL idt_handler
+  CALL interrupt_handler
 
   ADD esp, 4
 
