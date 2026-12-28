@@ -36,4 +36,12 @@ void kmain()
 
   idt_init();
   keyboard_init();
+
+  while (true)
+  {
+    char buffer[KEYBOARD_READ_BUFFER_SIZE];
+    keyboard_gets(buffer);
+
+    terminal_print(buffer);
+  }
 }

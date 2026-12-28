@@ -4,10 +4,10 @@
 
 #include "keyboard.h"
 
+#include <assert.h>
 #include <stdint.h>
 
 #include "../io.h"
-#include "../terminal/terminal.h"
 #include "interrupts/irq/irq.h"
 #include "interrupts/pic/pic.h"
 
@@ -57,13 +57,17 @@ static constexpr unsigned char scancode_mapping[] = {
   KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10,
 
   KEY_NUM_LOCK, KEY_SCROLL_LOCK,
-  '7',  '8',  '9',  '-',
-  '4',  '5',  '6',  '+',
-  '1',  '2',  '3',
-  '0',  '.', KEY_SYS_RQ, KEY_NONE,  KEY_NONE,
+  '7', '8', '9', '-',
+  '4', '5', '6', '+',
+  '1', '2', '3',
+  '0', '.', KEY_SYS_RQ, KEY_NONE, KEY_NONE,
 
-  KEY_F11,  KEY_F12,
+  KEY_F11, KEY_F12,
 };
+
+static char buffer[KEYBOARD_READ_BUFFER_SIZE];
+static uint8_t write_index = 0;
+static uint8_t read_index = 0;
 
 static uint8_t fetch_scancode()
 {
@@ -112,6 +116,21 @@ void handle_keyboard()
 
   if (scancode >> 7 != 1)
   {
-    terminal_putchar((char) character);
+    buffer[write_index++] = (char)character;
   }
+}
+
+void keyboard_gets(char* return_buffer)
+{
+  uint8_t i = 0;
+
+  while (read_index != write_index)
+  {
+    return_buffer[i] = buffer[read_index];
+
+    read_index++;
+    i++;
+  }
+
+  return_buffer[i++] = '\0';
 }
