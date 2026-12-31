@@ -169,7 +169,16 @@ void handle_keyboard()
 
   if (!released)
   {
-    buffer[write_index++] = (char)character;
+    const uint8_t next_index = (write_index + 1) % KEYBOARD_READ_BUFFER_SIZE;
+
+    if (next_index == read_index)
+    {
+      return;
+    }
+
+    buffer[write_index] = (char)character;
+
+    write_index = next_index;
   }
 }
 
