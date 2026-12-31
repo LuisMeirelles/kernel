@@ -39,9 +39,12 @@ void kmain()
 
   while (true)
   {
-    char buffer[KEYBOARD_READ_BUFFER_SIZE];
-    keyboard_gets(buffer);
+    char character;
+    const bool keyboard_read = keyboard_try_getchar(&character);
 
-    terminal_print(buffer);
+    if (keyboard_read)
+    {
+      terminal_putchar(character);
+    }
   }
 }

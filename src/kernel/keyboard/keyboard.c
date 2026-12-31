@@ -182,17 +182,16 @@ void handle_keyboard()
   }
 }
 
-void keyboard_gets(char* return_buffer)
+bool keyboard_try_getchar(char *character)
 {
-  uint8_t i = 0;
+  read_index = read_index % KEYBOARD_READ_BUFFER_SIZE;
 
-  while (read_index != write_index)
+  if (read_index == write_index)
   {
-    return_buffer[i] = buffer[read_index];
-
-    read_index++;
-    i++;
+    return false;
   }
 
-  return_buffer[i++] = '\0';
+  *character = buffer[read_index++];
+
+  return true;
 }

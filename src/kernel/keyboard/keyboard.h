@@ -10,7 +10,11 @@ constexpr uint8_t KEYBOARD_READ_BUFFER_SIZE = 255;
 
 void handle_keyboard();
 void keyboard_init();
+
 /**
- * @param return_buffer a buffer that will handle at most 254 stored chars + \0
+ *
+ * @param character a pointer that receives the typed character
+ * @return true if the read was successful and false otherwise
  */
-void keyboard_gets(char* return_buffer);
+[[nodiscard]]
+bool keyboard_try_getchar(char *character);
